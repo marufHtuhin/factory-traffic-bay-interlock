@@ -1,0 +1,500 @@
+/* Factory Traffic & Bay Interlock — operator console.
+   Industrial SCADA styling: dark neutral panels, 1px borders, monospace for
+   IDs / timestamps / event data. Signal colours (red / yellow / green)
+   appear ONLY on signal lamps and the live diagram — nowhere else. */
+
+:root {
+  --bg: #14161a;
+  --panel: #1c1f24;
+  --panel-2: #22262c;
+  --border: #2e333a;
+  --text: #d4d7db;
+  --muted: #8a9199;
+  --faint: #5c636c;
+  --btn: #262b31;
+  --btn-hover: #30363e;
+  --btn-active: #3a4149;
+  --danger: #c92a2a;
+  --warn: #e8a100;
+  --ok: #2f9e44;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.app {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 16px 24px;
+}
+
+/* ---- top bar ---- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: 1.5px;
+  font-weight: 650;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.topbar-right {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.status-online {
+  color: #7fb069;
+}
+
+.status-offline {
+  color: #e06c6c;
+}
+
+/* ---- banners ---- */
+.error-banner {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: #2a1717;
+  border: 1px solid #5c2323;
+  color: #f0b4b4;
+  font-size: 13px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+
+.error-banner button {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+/* ---- junction bar ---- */
+.junction-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+}
+
+.junction-label {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.new-junction {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.new-junction input {
+  width: 240px;
+}
+
+/* ---- generic controls ---- */
+button {
+  background: var(--btn);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 7px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+button:hover:not(:disabled) {
+  background: var(--btn-hover);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button.btn-active {
+  background: var(--btn-active);
+  border-color: #565e68;
+  box-shadow: inset 0 0 0 1px #565e68;
+}
+
+button.btn-danger {
+  border-color: #5c2323;
+}
+
+button.btn-wide {
+  width: 100%;
+  padding: 10px;
+}
+
+input,
+select {
+  background: #121417;
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 7px 9px;
+  font-size: 13px;
+  border-radius: 2px;
+}
+
+/* ---- layout ---- */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(420px, 5fr) 7fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 14px 16px;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-head h2 {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 1.2px;
+  font-weight: 650;
+}
+
+.panel h3 {
+  margin: 18px 0 8px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--muted);
+  font-weight: 650;
+}
+
+.panel h3:first-of-type {
+  margin-top: 0;
+}
+
+/* ---- mode badge (status, not decoration) ---- */
+.mode-badge {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 3px 8px;
+  border: 1px solid var(--faint);
+  color: var(--text);
+}
+
+.mode-MANUAL {
+  border-color: var(--warn);
+  color: #f0c040;
+}
+
+.mode-EMERGENCY {
+  border-color: var(--danger);
+  color: #f08080;
+}
+
+.mode-DEGRADED {
+  border-color: var(--danger);
+  color: #f08080;
+  border-style: dashed;
+}
+
+/* ---- intersection ---- */
+.intersection {
+  display: block;
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
+  border: 1px solid var(--border);
+  background: #17191c;
+}
+
+.sig-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.sig-row-title {
+  width: 64px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.sig-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.diverged-note {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  background: #2a1717;
+  border: 1px solid #5c2323;
+  color: #f0b4b4;
+  font-size: 12px;
+}
+
+.state-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 16px;
+  margin: 12px 0 0;
+}
+
+.state-grid dt {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.state-grid dd {
+  margin: 2px 0 0;
+}
+
+.score-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 12px;
+}
+
+.score-table th,
+.score-table td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.score-table th {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.score-table tr.has-queue td {
+  background: #20242a;
+}
+
+.score-table td.score {
+  font-weight: 700;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 8px 0 0;
+}
+
+/* ---- control panel ---- */
+.control-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.control-label {
+  width: 28px;
+  color: var(--muted);
+}
+
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.queue-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  min-height: 20px;
+}
+
+.queue-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #121417;
+  border: 1px solid var(--border);
+  padding: 4px 6px 4px 8px;
+}
+
+.queue-chip button {
+  padding: 0 5px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.stress-log {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  background: #121417;
+  border: 1px solid var(--border);
+  list-style: none;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* ---- history ---- */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 12px;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+}
+
+.filters .hint {
+  margin: 0 0 6px auto;
+}
+
+.error-inline {
+  color: #f0b4b4;
+  font-size: 12px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.history-table th,
+.history-table td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.history-table th {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.history-table td {
+  max-width: 520px;
+}
+
+.loading {
+  color: var(--muted);
+  padding: 24px 0;
+}
+
+.footer {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  color: var(--faint);
+  font-size: 11px;
+}

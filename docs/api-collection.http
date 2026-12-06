@@ -1,0 +1,150 @@
+# Factory Traffic & Bay Interlock — API collection
+# Base URL: http://localhost:8000
+# REST Client (VS Code) / IntelliJ HTTP Client format.
+# Replace {{junctionId}} with an id from GET /api/junctions (Junction A is seeded on first start).
+
+@base = http://localhost:8000
+@junctionId = j-REPLACE-ME
+
+### Health
+GET {{base}}/api/health
+
+### List junctions
+GET {{base}}/api/junctions
+
+### Create a junction (Junction B)
+POST {{base}}/api/junctions
+Content-Type: application/json
+
+{
+  "name": "Junction B"
+}
+
+### Get one junction's live state
+GET {{base}}/api/junctions/{{junctionId}}
+
+### Telemetry: truck arrives (NS)
+POST {{base}}/api/telemetry/events
+Content-Type: application/json
+
+{
+  "event_id": "evt-truck-001",
+  "vehicle_id": "truck-104",
+  "vehicle_type": "TRUCK",
+  "direction": "NS",
+  "event_type": "VEHICLE_ARRIVED",
+  "sequence_no": 1,
+  "timestamp": "2026-12-06T23:00:00Z",
+  "junction_id": "{{junctionId}}"
+}
+
+### Telemetry: same event again (idempotent — returns duplicate, no double count)
+POST {{base}}/api/telemetry/events
+Content-Type: application/json
+
+{
+  "event_id": "evt-truck-001",
+  "vehicle_id": "truck-104",
+  "vehicle_type": "TRUCK",
+  "direction": "NS",
+  "event_type": "VEHICLE_ARRIVED",
+  "sequence_no": 1,
+  "timestamp": "2026-12-06T23:00:00Z",
+  "junction_id": "{{junctionId}}"
+}
+
+### Telemetry: emergency arrives (EW) — preempts
+POST {{base}}/api/telemetry/events
+Content-Type: application/json
+
+{
+  "event_id": "evt-amb-001",
+  "vehicle_id": "amb-7",
+  "vehicle_type": "EMERGENCY",
+  "direction": "EW",
+  "event_type": "VEHICLE_ARRIVED",
+  "sequence_no": 1,
+  "timestamp": "2026-12-06T23:00:05Z",
+  "junction_id": "{{junctionId}}"
+}
+
+### Telemetry: vehicle clears
+POST {{base}}/api/telemetry/events
+Content-Type: application/json
+
+{
+  "event_id": "evt-truck-002",
+  "vehicle_id": "truck-104",
+  "vehicle_type": "TRUCK",
+  "direction": "NS",
+  "event_type": "VEHICLE_CLEARED",
+  "sequence_no": 2,
+  "timestamp": "2026-12-06T23:00:30Z",
+  "junction_id": "{{junctionId}}"
+}
+
+### Manual override: request NS green
+POST {{base}}/api/junctions/{{junctionId}}/commands
+Content-Type: application/json
+
+{
+  "command": "MANUAL_GREEN_REQUEST",
+  "direction": "NS"
+}
+
+### Return to automatic
+POST {{base}}/api/junctions/{{junctionId}}/commands
+Content-Type: application/json
+
+{
+  "command": "RETURN_TO_AUTOMATIC"
+}
+
+### Controller: simulate NACK (next command is rejected -> DEGRADED)
+POST {{base}}/api/controller/ack
+Content-Type: application/json
+
+{
+  "junction_id": "{{junctionId}}",
+  "behavior": "NACK",
+  "delay_ms": 0
+}
+
+### Controller: simulate OFFLINE (next command times out -> DEGRADED)
+POST {{base}}/api/controller/ack
+Content-Type: application/json
+
+{
+  "junction_id": "{{junctionId}}",
+  "behavior": "OFFLINE",
+  "delay_ms": 0
+}
+
+### Controller: simulate delayed ACK (3s)
+POST {{base}}/api/controller/ack
+Content-Type: application/json
+
+{
+  "junction_id": "{{junctionId}}",
+  "behavior": "DELAYED",
+  "delay_ms": 3000
+}
+
+### Controller: back to AUTO
+POST {{base}}/api/controller/ack
+Content-Type: application/json
+
+{
+  "junction_id": "{{junctionId}}",
+  "behavior": "AUTO",
+  "delay_ms": 0
+}
+
+### Audit history (all)
+GET {{base}}/api/junctions/{{junctionId}}/history?limit=100
+
+### Audit history (filtered: arrivals only)
+GET {{base}}/api/junctions/{{junctionId}}/history?event_type=TELEMETRY_ARRIVED&limit=100
+
+### Audit history (filtered: emergency mode only)
+GET {{base}}/api/junctions/{{junctionId}}/history?mode=EMERGENCY&limit=100
